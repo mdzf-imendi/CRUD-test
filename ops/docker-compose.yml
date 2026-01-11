@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:16-alpine
+    container_name: wph-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: winningproductshub
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: wph-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5000
+      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=winningproductshub;Username=postgres;Password=postgres
+      - Jwt__SecretKey=development_jwt_secret_key_min_32_characters_long
+      - Jwt__Issuer=WinningProductsHub
+      - Jwt__Audience=WinningProductsHub
+      - App__FrontendUrl=http://localhost:4200
+      - SuperAdmin__Email=admin@winningproductshub.com
+      - SuperAdmin__Password=Admin123!@#
+      - Billing__Provider=Mock
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Frontend (Angular)
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: wph-frontend
+    environment:
+      - API_URL=http://api:5000
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+
+  # Redis (optional - for caching/rate limiting in production)
+  redis:
+    image: redis:7-alpine
+    container_name: wph-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:

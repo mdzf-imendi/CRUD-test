@@ -1,0 +1,6 @@
+@WinningProductsHub.Api_HostAddress = http://localhost:5249
+
+GET {{WinningProductsHub.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

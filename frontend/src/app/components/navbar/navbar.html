@@ -1,0 +1,19 @@
+<nav class="bg-gray-800 p-4 text-white">
+  <div class="container mx-auto flex justify-between items-center">
+    <a routerLink="/" class="text-xl font-bold">WinningProductsHub</a>
+    <div class="space-x-4">
+      <a routerLink="/products" class="hover:text-gray-300">Products</a>
+      
+      @if (authService.isAuthenticated) {
+        <a routerLink="/billing" class="hover:text-gray-300">Billing</a>
+        @if (authService.hasRole('ADMIN') || authService.hasRole('SUPER_ADMIN')) {
+          <a routerLink="/admin" class="hover:text-gray-300">Admin</a>
+        }
+        <button (click)="logout()" class="hover:text-gray-300">Logout</button>
+      } @else {
+        <a routerLink="/login" class="hover:text-gray-300">Login</a>
+        <a routerLink="/register" class="bg-blue-600 px-4 py-2 rounded hover:bg-blue-700">Get Started</a>
+      }
+    </div>
+  </div>
+</nav>
